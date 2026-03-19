@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Phantom | Sidebars Dashboard</title>
+<style>
+:root {
+    --main-purple: #9a5fff;
+    --bright-purple: #b085ff;
+    --glow-color: rgba(154, 95, 255, 0.6);
+    --bg-color: #050507;
+    --glass: rgba(255, 255, 255, 0.03);
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg-color);
+    background-image: 
+        radial-gradient(circle at 10% 10%, rgba(154, 95, 255, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 90% 90%, rgba(127, 63, 255, 0.08) 0%, transparent 35%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    color: #fff;
+    overflow-x: hidden;
+}
+
+h1.logo { text-align: center; margin-bottom: 40px; }
+.logo span {
+    font-size: 50px;
+    display: inline-block;
+    color: var(--main-purple);
+    letter-spacing: 5px;
+    text-shadow: 0 0 15px var(--glow-color);
+    animation: float 6s ease-in-out infinite alternate;
+}
+@keyframes float { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
+
+.sidebar {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 200px;
+    background: var(--glass);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 100;
+}
+.sidebar.right { right: 20px; border-right: 3px solid var(--main-purple); }
+.sidebar.left { left: 20px; border-left: 3px solid var(--main-purple); }
+
+.sidebar-title { font-size: 14px; font-weight: bold; color: var(--main-purple); text-transform: uppercase; margin-bottom: 5px; border-bottom: 1px solid rgba(154, 95, 255, 0.2); padding-bottom: 5px;}
+
+.side-input {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(154, 95, 255, 0.2);
+    border-radius: 8px;
+    padding: 8px;
+    color: white;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+}
+
+.center-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+input#playerName {
+    padding: 18px 25px;
+    width: 100%;
+    border-radius: 15px;
+    border: 1px solid rgba(154, 95, 255, 0.3);
+    background: var(--glass);
+    color: #fff;
+    text-align: center;
+    font-size: 20px;
+    outline: none;
+    margin-bottom: 25px;
+}
+
+.mode-select { display: flex; gap: 15px; margin-bottom: 30px; }
+.mode-select label {
+    cursor: pointer; padding: 12px 25px; border-radius: 12px;
+    background: var(--glass); border: 1px solid rgba(255,255,255,0.1); font-size: 16px; transition: 0.3s;
+}
+.mode-select input { display: none; }
+.mode-select input:checked + label { background: var(--main-purple); box-shadow: 0 0 20px var(--glow-color); }
+
+#showBtn {
+    padding: 15px 60px; border-radius: 15px; border: none;
+    background: linear-gradient(45deg, #7f3fff, var(--main-purple));
+    color: #fff; font-size: 20px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-bottom: 50px;
+}
+
+.commands-box {
+    width: 90%;
+    max-width: 1000px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    padding-bottom: 100px;
+}
+
+.command-card {
+    background: var(--glass); backdrop-filter: blur(10px);
+    padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);
+    text-align: center; transition: 0.3s;
+}
+.command-card:hover { transform: translateY(-5px); border-color: var(--main-purple); }
+
+.cmd-text { font-size: 18px; margin-bottom: 15px; }
+.cmd { color: var(--main-purple); font-weight: bold; }
+
+.copy-btn {
+    padding: 8px 25px; border-radius: 10px; border: 1.5px solid var(--main-purple);
+    background: transparent; color: var(--main-purple); cursor: pointer; transition: 0.3s;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.copy-btn:hover { background: var(--main-purple); color: white; box-shadow: 0 0 10px var(--glow-color); }
+
+.counter { font-size: 24px; font-weight: bold; color: white; text-align: center; }
+
+#toast {
+    position: fixed; bottom: 30px; background: var(--main-purple);
+    color: white; padding: 12px 30px; border-radius: 50px; display: none; z-index: 1000;
+}
+
+@media (max-width: 1200px) { .sidebar { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="sidebar right">
+    <div class="sidebar-title">أدوات البحث</div>
+    <input type="text" id="searchBar" class="side-input" placeholder="ابحث عن أمر..." oninput="filterCmds()">
+    <div class="sidebar-title">خيارات</div>
+    <button class="copy-btn" style="font-size: 10px; padding: 5px 10px;" onclick="clearArea()">Clear</button>
+</div>
+
+<div class="sidebar left">
+    <div class="sidebar-title">الإحصائيات</div>
+    <div class="counter" id="cmdCount">0</div>
+    <div style="font-size: 10px; text-align: center; opacity: 0.7;">أمر تم توليده</div>
+    <div class="sidebar-title">الحالة</div>
+    <div style="font-size: 12px; color: #4ade80;">● النظام يعمل</div>
+</div>
+
+<h1 class="logo">
+<span>𝕯</span><span>𝖆</span><span>𝖗</span><span>𝖐</span> <span class="space"> </span> <span>𝕻</span><span>𝖍</span><span>𝖆</span><span>𝖓</span><span>𝖙</span><span>𝖔</span><span>𝖒</span>
+</h1>
+
+<div class="center-content">
+    <input type="text" id="playerName" placeholder="أدخل اسم اللاعب...">
+    <div class="mode-select">
+        <input type="radio" name="mode" id="modeSingle" value="single" checked>
+        <label for="modeSingle">منفصلة</label>
+        <input type="radio" name="mode" id="modeMulti" value="singleLine">
+        <label for="modeMulti">مدمجة</label>
+    </div>
+    <button id="showBtn" onclick="generateCommands()">توليد الأوامر</button>
+</div>
+
+<div class="commands-box" id="commandsArea"></div>
+
+<div id="toast">COPIED! ⚡</div>
+
+<script>
+const cmds = [
+    "/disco", "/logs", "/chatlogs",
+    "/pm", "/pm", "/pm", "/pm", "/pm", "/pm", "/pm", "/pm", "/pm", "/pm",
+    "/n", "/n", "/n", "/n", "/n", "/n", "/n", "/n", "/n", "/n",
+    "/nv", "/emotes", "/alert", "/title", "/tp", "/freeze", "/ice", "/jc", "/damage",
+    "/smoke", "/sparkles", "/fire", "/fatify", "/size", "/headsize", "/neon", "/spin",
+    "/gaintdwarf", "/width", "/fat", "/sit", "/depth", "/hipheight", "/phead", "/ff",
+    "/clone", "/clone", "/clone", "/clone", "/clone",
+    "/re", "/re", "/re", "/re", "/re",
+    "/explode", "/explode", "/explode", "/explode", "/explode",
+    "/kill", "/kill", "/kill", "/kill", "/kill",
+];
+
+function generateCommands(){
+    const input = document.getElementById('playerName').value.trim();
+    if(!input) return;
+    const players = input.split(' ').filter(p => p);
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    const area = document.getElementById('commandsArea');
+    area.innerHTML = "";
+
+    let totalCreated = 0;
+
+    if(mode === "single"){
+        players.forEach(p => {
+            cmds.forEach(c => {
+                const div = document.createElement('div');
+                div.className = "command-card";
+
+                let cmdText = '';
+                let copyContent = '';
+
+                if (c === "/spin") {
+                    cmdText = `<span class="cmd">/spin</span> <span class="player">${p}</span> <span class="cmd">inf</span>`;
+                    copyContent = `/spin ${p} inf`;
+                } 
+                else if (c === "/disco") {
+                    cmdText = `<span class="cmd">/disco</span>`;
+                    copyContent = `/disco`;
+                } 
+                else {
+                    cmdText = `<span class="cmd">${c}</span> <span class="player">${p}</span>`;
+                    copyContent = `${c} ${p}`;
+                }
+
+                div.innerHTML = `<div class="cmd-text">${cmdText}</div>
+                <button class="copy-btn" onclick="copyText('${copyContent.replace(/'/g, "\\'")}')">Copy</button>`;
+                
+                area.appendChild(div);
+                totalCreated++;
+            });
+        });
+    } else {
+        // mode singleLine
+        let rawText = "";
+        let styledHTML = "";
+
+        players.forEach(p => {
+            cmds.forEach(c => {
+                if (c === "/spin") {
+                    styledHTML += `<span class="cmd">/spin</span> <span class="player">${p}</span> <span class="cmd">inf</span> `;
+                    rawText += `/spin ${p} inf `;
+                } 
+                else if (c === "/disco") {
+                    styledHTML += `<span class="cmd">/disco</span> `;
+                    rawText += `/disco `;
+                } 
+                else {
+                    styledHTML += `<span class="cmd">${c}</span> <span class="player">${p}</span> `;
+                    rawText += `${c} ${p} `;
+                }
+                totalCreated++;
+            });
+        });
+
+        const div = document.createElement('div');
+        div.className = "command-card";
+        div.style.gridColumn = "1 / -1";
+        div.innerHTML = `<div class="cmd-text">${styledHTML}</div>
+        <button class="copy-btn" onclick="copyText('${rawText.trim().replace(/'/g, "\\'")}')">Copy All</button>`;
+        area.appendChild(div);
+    }
+
+    document.getElementById('cmdCount').innerText = totalCreated;
+}
+
+function filterCmds() {
+    const term = document.getElementById('searchBar').value.toLowerCase();
+    const cards = document.querySelectorAll('.command-card');
+    cards.forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(term) ? "block" : "none";
+    });
+}
+
+function clearArea() {
+    document.getElementById('commandsArea').innerHTML = "";
+    document.getElementById('cmdCount').innerText = "0";
+}
+
+function copyText(text){
+    const el = document.createElement('textarea');
+    el.value = text;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 1500);
+}
+</script>
+
+</body>
+</html>
